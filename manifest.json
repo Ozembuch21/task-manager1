@@ -1,0 +1,21 @@
+{
+  "name": "Task Manager",
+  "short_name": "Tasks",
+  "description": "Správca úloh s štatistikami",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "https://api.iconify.design/twemoji/clipboard.svg?width=192",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "https://api.iconify.design/twemoji/clipboard.svg?width=512",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

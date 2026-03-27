@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f1117" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f1117; color: #e2e8f0; font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+    header { background: #161b27; border-bottom: 1px solid #2d3347; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 20px; color: #a78bfa; }
+    .btn { background: #4f46e5; color: #fff; border: none; border-radius: 8px; padding: 9px 16px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .btn-ghost { background: #1e2537; color: #94a3b8; }
+    .btn-danger { background: #3b1f1f; color: #f87171; }
+
+    .tabs { display: flex; gap: 8px; padding: 14px 20px 0; }
+    .tab { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 14px; background: #1e2537; color: #94a3b8; }
+    .tab.active { background: #4f46e5; color: #fff; }
+
+    .body { padding: 18px 20px; }
+
+    /* FORM */
+    #formPanel { background: #161b27; border-bottom: 1px solid #2d3347; padding: 18px 20px; display: none; }
+    #formPanel.open { display: block; }
+    .form-label { font-size: 12px; color: #94a3b8; margin-bottom: 4px; display: block; margin-top: 8px; }
+    .form-input { width: 100%; background: #1e2537; border: 1px solid #2d3347; border-radius: 8px; color: #e2e8f0; padding: 9px 12px; font-size: 14px; }
+    .form-input:focus { outline: none; border-color: #4f46e5; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .form-title { font-weight: 700; color: #a78bfa; margin-bottom: 10px; }
+
+    /* FILTERS */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-btn { padding: 6px 13px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; background: #1e2537; color: #94a3b8; }
+    .filter-btn.active { background: #4f46e5; color: #fff; }
+    .badge-count { margin-left: 6px; background: rgba(255,255,255,.13); border-radius: 99px; padding: 1px 7px; font-size: 11px; }
+
+    /* CARDS */
+    .card { background: #161b27; border: 1px solid #2d3347; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+    .card.done { opacity: .65; background: #111827; }
+    .card-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .card-title { font-weight: 700; font-size: 15px; flex: 1; }
+    .badge { border-radius: 6px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+    .card-desc { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+    .card-meta { font-size: 12px; color: #64748b; margin-bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .card-actions button { font-size: 12px; padding: 5px 12px; }
+    .empty { text-align: center; color: #4a5568; margin-top: 40px; font-size: 15px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat-card { background: #161b27; border: 1px solid #2d3347; border-radius: 12px; padding: 16px; text-align: center; }
+    .stat-num { font-size: 32px; font-weight: 700; }
+    .stat-label { font-size: 13px; color: #94a3b8; }
+    .progress-bg { background: #2d3347; border-radius: 99px; height: 10px; margin-top: 8px; }
+    .progress-bar { border-radius: 99px; height: 10px; transition: width .4s; }
+    .stat-section { background: #161b27; border: 1px solid #2d3347; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .stat-section-title { font-weight: 700; color: #a78bfa; margin-bottom: 12px; }
+    .stat-row { margin-bottom: 10px; }
+    .stat-row-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+
+    #tasksTab { display: block; }
+    #statsTab { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📋 Task Manager</h1>
+  <button class="btn" onclick="toggleForm()">+ Nová úloha</button>
+</header>
+
+<div id="formPanel">
+  <div class="form-title" id="formTitle">➕ Nová úloha</div>
+  <label class="form-label">Názov úlohy *</label>
+  <input class="form-input" id="fTitle" placeholder="Zadaj názov..." />
+  <label class="form-label">Popis</label>
+  <textarea class="form-input" id="fDesc" style="resize:vertical;min-height:56px" placeholder="Voliteľný popis..."></textarea>
+  <div class="grid2">
+    <div>
+      <label class="form-label">Dátum</label>
+      <input type="date" class="form-input" id="fDate" />
+    </div>
+    <div>
+      <label class="form-label">Priorita</label>
+      <select class="form-input" id="fPriority">
+        <option>nízka</option><option selected>stredná</option><option>vysoká</option>
+      </select>
+    </div>
+    <div>
+      <label class="form-label">Čas od</label>
+      <input type="time" class="form-input" id="fFrom" />
+    </div>
+    <div>
+      <label class="form-label">Čas do</label>
+      <input type="time" class="form-input" id="fTo" />
+    </div>
+  </div>
+  <label class="form-label">Stav</label>
+  <select class="form-input" id="fStatus">
+    <option>nová</option><option>rozpracovaná</option><option>urobená</option>
+  </select>
+  <div class="form-actions">
+    <button class="btn" onclick="submitForm()">Uložiť</button>
+    <button class="btn btn-ghost" onclick="closeForm()">Zrušiť</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('tasks', this)">📋 Úlohy</button>
+  <button class="tab" onclick="switchTab('stats', this)">📊 Štatistiky</button>
+</div>
+
+<div class="body">
+  <div id="tasksTab">
+    <div class="filters" id="filters"></div>
+    <div id="taskList"></div>
+  </div>
+  <div id="statsTab"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
